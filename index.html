@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guía ETL Comparativa: Python vs Power BI</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',system-ui,sans-serif;background:#0D1117;color:#E6EDF3;line-height:1.6}
+  a{color:#79C0FF}
+
+  /* Layout */
+  .container{max-width:1100px;margin:0 auto;padding:2rem 1.5rem}
+
+  /* Hero */
+  .hero{text-align:center;padding:3rem 1rem 3.5rem;border-bottom:1px solid #21262D;margin-bottom:2.5rem}
+  .hero-badge{display:inline-flex;gap:8px;align-items:center;background:#161B22;border:1px solid #30363D;border-radius:99px;padding:5px 16px;font-size:12px;color:#8B949E;margin-bottom:1.25rem;letter-spacing:.04em;text-transform:uppercase}
+  .hero h1{font-family:'JetBrains Mono','Courier New',monospace;font-size:2.4rem;font-weight:600;letter-spacing:-1px;margin-bottom:.75rem;background:linear-gradient(135deg,#79C0FF,#56D364,#F2C811);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+  .hero p{font-size:1rem;color:#8B949E;max-width:560px;margin:0 auto 1.5rem}
+  .pills{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .pill{display:inline-flex;align-items:center;gap:6px;padding:7px 16px;border-radius:99px;font-size:13px;font-weight:600;border:1px solid}
+  .pill-py{background:#0D2137;color:#79C0FF;border-color:#1F6FEB}
+  .pill-pbi{background:#231600;color:#F2C811;border-color:#F2C811}
+
+  /* ToC */
+  .toc{background:#161B22;border:1px solid #21262D;border-radius:12px;padding:1.5rem 2rem;margin-bottom:2.5rem}
+  .toc-title{font-family:'JetBrains Mono',monospace;font-size:11px;color:#8B949E;text-transform:uppercase;letter-spacing:.1em;margin-bottom:1rem}
+  .toc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px}
+  .toc-item{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:6px;font-size:13px;color:#8B949E;cursor:pointer;text-decoration:none;transition:background .15s,color .15s}
+  .toc-item:hover{background:#21262D;color:#E6EDF3}
+  .toc-num{font-family:'JetBrains Mono',monospace;font-size:10px;color:#484F58;min-width:22px}
+
+  /* Sections */
+  .section{margin-bottom:3.5rem;scroll-margin-top:20px}
+  .section-hdr{display:flex;align-items:center;gap:12px;margin-bottom:1.5rem;padding-bottom:.75rem;border-bottom:1px solid #21262D}
+  .section-num{font-family:'JetBrains Mono',monospace;font-size:10px;color:#484F58;min-width:28px}
+  .section h2{font-size:1.2rem;font-weight:600;color:#E6EDF3}
+  .sec-badge{margin-left:auto;font-size:10px;padding:3px 10px;border-radius:99px;background:#0D2137;color:#79C0FF;border:1px solid #1F6FEB;font-family:monospace}
+
+  /* Concept box */
+  .concept{background:#161B22;border-left:3px solid #1F6FEB;border-radius:0 8px 8px 0;padding:1rem 1.25rem;margin-bottom:1.5rem;font-size:14px;color:#8B949E;line-height:1.65}
+
+  /* ETL Flow */
+  .flow{display:flex;align-items:center;gap:0;margin-bottom:2rem;overflow-x:auto;padding:.5rem 0}
+  .flow-step{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;min-width:80px}
+  .flow-dot{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px}
+  .f-e{background:#0D2137;border:2px solid #1F6FEB}
+  .f-t{background:#0A2B0A;border:2px solid #238636}
+  .f-l{background:#231600;border:2px solid #9E6A03}
+  .f-q{background:#200D40;border:2px solid #8250DF}
+  .flow-lbl{font-family:'JetBrains Mono',monospace;font-size:10px;color:#8B949E;letter-spacing:.08em}
+  .flow-arr{color:#484F58;font-size:18px;padding:0 4px;margin-top:-18px}
+
+  /* Compare grid */
+  .cmp{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:1.5rem}
+  .cmp-card{border:1px solid #21262D;border-radius:10px;overflow:hidden}
+  .cmp-hdr{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid #21262D}
+  .cmp-hdr.py{background:#0D2137;border-bottom-color:#1F6FEB}
+  .cmp-hdr.pbi{background:#231600;border-bottom-color:#9E6A03}
+  .cmp-hdr .label{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600}
+  .cmp-hdr.py .label{color:#79C0FF}
+  .cmp-hdr.pbi .label{color:#F2C811}
+  .cmp-body{background:#0D1117;padding:0}
+
+  /* Code */
+  pre{padding:14px 16px;font-family:'JetBrains Mono','Courier New',monospace;font-size:11.5px;line-height:1.7;overflow-x:auto;margin:0;tab-size:4}
+  .ck{color:#FF7B72}
+  .cf{color:#79C0FF}
+  .cs{color:#A5D6FF}
+  .cm{color:#56D364}
+  .cc{color:#484F58;font-style:italic}
+  .cn{color:#F2CC60}
+  .co{color:#D2A8FF}
+  .ct{color:#FFA657}
+
+  /* Sub-label */
+  .sub{font-size:13px;color:#8B949E;margin-bottom:.85rem;font-weight:600;display:flex;align-items:center;gap:8px}
+  .sub::before{content:'';display:block;width:3px;height:14px;background:#30363D;border-radius:99px}
+
+  /* Info grid */
+  .info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:1.5rem}
+  .info-card{padding:12px 14px;background:#161B22;border:1px solid #21262D;border-radius:8px}
+  .info-card .lbl{font-size:10px;color:#484F58;font-family:monospace;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+  .info-card .val{font-size:13px;color:#E6EDF3;font-weight:600}
+
+  /* Tip boxes */
+  .tip{display:flex;gap:10px;padding:12px 16px;border-radius:8px;margin-bottom:1.25rem;border:1px solid;font-size:13px;line-height:1.55}
+  .tip-info{background:#0D2137;border-color:#1F6FEB;color:#79C0FF}
+  .tip-warn{background:#231600;border-color:#9E6A03;color:#E3B341}
+  .tip-ok{background:#0A2B0A;border-color:#238636;color:#56D364}
+  .tip-icon{font-size:16px;flex-shrink:0;margin-top:1px}
+  .tip b{font-weight:700}
+
+  /* Matrix table */
+  .matrix{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:1.5rem}
+  .matrix th{padding:9px 12px;background:#161B22;color:#8B949E;font-weight:600;font-size:11px;font-family:monospace;text-align:left;border:1px solid #21262D;text-transform:uppercase;letter-spacing:.05em}
+  .matrix td{padding:9px 12px;border:1px solid #21262D;color:#8B949E;vertical-align:top;line-height:1.5}
+  .matrix tr:nth-child(even) td{background:#0D1117}
+  .matrix tr:nth-child(odd) td{background:#161B22}
+  .matrix td:first-child{color:#E6EDF3;font-weight:500}
+  .tpy{display:inline-block;font-size:10px;padding:2px 8px;border-radius:4px;background:#0D2137;color:#79C0FF;font-family:monospace}
+  .tpbi{display:inline-block;font-size:10px;padding:2px 8px;border-radius:4px;background:#231600;color:#F2C811;font-family:monospace}
+  .check{color:#56D364}
+  .cross{color:#F85149}
+  .part{color:#E3B341}
+
+  /* Final compare */
+  .final{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:2rem}
+  .final-card{border-radius:10px;padding:1.25rem 1.5rem;border:1px solid}
+  .final-card.py{background:#0D1B2A;border-color:#1F6FEB}
+  .final-card.pbi{background:#1A1200;border-color:#9E6A03}
+  .final-card h3{font-size:13px;font-weight:700;margin-bottom:.9rem;font-family:'JetBrains Mono',monospace}
+  .final-card.py h3{color:#79C0FF}
+  .final-card.pbi h3{color:#F2C811}
+  .final-card ul{list-style:none;display:flex;flex-direction:column;gap:6px}
+  .final-card li{font-size:12.5px;display:flex;gap:8px;align-items:flex-start;line-height:1.5}
+  .final-card.py li{color:#8B949E}
+  .final-card.pbi li{color:#8B949E}
+  .final-card li::before{content:'→';flex-shrink:0;font-weight:700}
+  .final-card.py li::before{color:#1F6FEB}
+  .final-card.pbi li::before{color:#9E6A03}
+
+  /* Divider */
+  hr{border:none;border-top:1px solid #21262D;margin:3rem 0}
+
+  /* Scroll top button */
+  .scroll-top{position:fixed;bottom:24px;right:24px;background:#161B22;border:1px solid #30363D;color:#8B949E;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;text-decoration:none;transition:background .15s}
+  .scroll-top:hover{background:#21262D;color:#E6EDF3}
+
+  @media(max-width:640px){
+    .cmp,.final{grid-template-columns:1fr}
+    .hero h1{font-size:1.7rem}
+    .flow-arr{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="hero">
+    <div class="hero-badge">📊 Guía de referencia técnica · Data Engineering</div>
+    <h1>ETL: Extract · Transform · Load</h1>
+    <p>Comparativa exhaustiva de los dos enfoques más usados en el ecosistema de datos actual: Python programático vs. Power BI visual.</p>
+    <div class="pills">
+      <div class="pill pill-py">🐍 Python + pandas + SQLAlchemy</div>
+      <div class="pill pill-pbi">⚡ Power BI + Power Query (M) + DAX</div>
+    </div>
+  </div>
+
+  <div class="toc">
+    <div class="toc-title">Contenido de la guía</div>
+    <div class="toc-grid">
+      <a class="toc-item" href="#s01"><span class="toc-num">01</span> ¿Qué es ETL?</a>
+      <a class="toc-item" href="#s02"><span class="toc-num">02</span> Extract — Extracción</a>
+      <a class="toc-item" href="#s03"><span class="toc-num">03</span> Transform — Transformación</a>
+      <a class="toc-item" href="#s04"><span class="toc-num">04</span> Load — Carga de datos</a>
+      <a class="toc-item" href="#s05"><span class="toc-num">05</span> Manejo de errores</a>
+      <a class="toc-item" href="#s06"><span class="toc-num">06</span> Rendimiento</a>
+      <a class="toc-item" href="#s07"><span class="toc-num">07</span> Automatización</a>
+      <a class="toc-item" href="#s08"><span class="toc-num">08</span> Logging y auditoría</a>
+      <a class="toc-item" href="#s09"><span class="toc-num">09</span> Tabla comparativa</a>
+      <a class="toc-item" href="#s10"><span class="toc-num">10</span> ¿Cuándo usar cada uno?</a>
+    </div>
+  </div>
+
+  <!-- S01 -->
+  <div class="section" id="s01">
+    <div class="section-hdr">
+      <span class="section-num">01</span>
+      <h2>¿Qué es ETL y por qué importa?</h2>
+    </div>
+    <div class="concept">
+      <strong>ETL</strong> (Extract, Transform, Load) es el proceso de mover datos desde una o varias fuentes, aplicar transformaciones y limpiezas, y depositarlos en un destino —base de datos, data warehouse, dashboard— listo para análisis. Es la columna vertebral de cualquier pipeline de datos moderno. La variante moderna <strong>ELT</strong> invierte el orden: carga primero y transforma en el destino (común en cloud con BigQuery, Snowflake, Databricks).
+    </div>
+    <div class="flow">
+      <div class="flow-step">
+        <div class="flow-dot f-e">⬇️</div>
+        <div class="flow-lbl">EXTRACT</div>
+      </div>
+      <div class="flow-arr">→</div>
+      <div class="flow-step">
+        <div class="flow-dot f-t">⚙️</div>
+        <div class="flow-lbl">TRANSFORM</div>
+      </div>
+      <div class="flow-arr">→</div>
+      <div class="flow-step">
+        <div class="flow-dot f-l">⬆️</div>
+        <div class="flow-lbl">LOAD</div>
+      </div>
+      <div class="flow-arr">→</div>
+      <div class="flow-step">
+        <div class="flow-dot f-q">📊</div>
+        <div class="flow-lbl">ANÁLISIS</div>
+      </div>
+    </div>
+    <div class="info-grid">
+      <div class="info-card"><div class="lbl">Paradigma Python</div><div class="val">Código imperativo</div></div>
+      <div class="info-card"><div class="lbl">Paradigma Power BI</div><div class="val">Visual / Low-code</div></div>
+      <div class="info-card"><div class="lbl">Transformación Python</div><div class="val">pandas · Polars · Spark</div></div>
+      <div class="info-card"><div class="lbl">Transformación PBI</div><div class="val">Power Query (M) + DAX</div></div>
+      <div class="info-card"><div class="lbl">Stack Python típico</div><div class="val">requests · SQLAlchemy · pyarrow</div></div>
+      <div class="info-card"><div class="lbl">Variante moderna</div><div class="val">ELT (Load primero)</div></div>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- S02 -->
+  <div class="section" id="s02">
+    <div class="section-hdr">
+      <span class="section-num">02</span>
+      <h2>Extract — Extracción de datos</h2>
+      <span class="sec-badge">E de ETL</span>
+    </div>
+    <div class="concept">
+      La fase de extracción consiste en conectarse a las fuentes de datos — archivos planos, bases de datos relacionales, APIs REST, servicios cloud, SharePoint, sistemas ERP — y traer los datos al entorno de procesamiento sin modificarlos aún.
+    </div>
+
+    <div class="sub">Desde CSV / Excel</div>
+    <div class="cmp">
+      <div class="cmp-card">
+        <div class="cmp-hdr py"><div class="label">🐍 Python · pandas</div></div>
+        <div class="cmp-body"><pre>
+<span class="ck">import</span> <span class="cf">pandas</span> <span class="ck">as</span> pd
+
+<span class="cc"># Leer CSV con todos los parámetros</span>
+df <span class="ck">=</span> pd.<span class="cf">read_csv</span>(
+    <span class="cs">"ventas_2024.csv"</span>,
+    sep<span class="ck">=</span><span class="cs">";"</span>,
+    encoding<span class="ck">=</span><span class="cs">"utf-8"</span>,
+    parse_dates<span class="ck">=</span>[<span class="cs">"fecha"</span>],
+    dtype<span class="ck">=</span>{<span class="cs">"cod_producto"</span>: <span class="cn">str</span>},
+    na_values<span class="ck">=</span>[<span class="cs">"N/A"</span>, <span class="cs">""</span>, <span class="cs">"null"</span>]
+)
+
+<span class="cc"># Desde Excel (hoja específica)</span>
+df_excel <span class="ck">=</span> pd.<span class="cf">read_excel</span>(
+    <span class="cs">"datos.xlsx"</span>,
+    sheet_name<span class="ck">=</span><span class="cs">"Hoja1"</span>,
+    header<span class="ck">=</span><span class="cn">1</span>,
+    usecols<span class="ck">=</span><span class="cs">"A:F"</span>
+)
+<span class="cf">print</span>(df.shape, df.dtypes)</pre></div>
+      </div>
+      <div class="cmp-card">
+        <div class="cmp-hdr pbi"><div class="label">⚡ Power Query (M)</div></div>
+        <div class="cmp-body"><pre>
+<span class="cc">// Nueva fuente → CSV</span>
+<span class="co">let</span>
+    <span class="cm">Origen</span> <span class="ck">=</span> Csv.<span class="cf">Document</span>(
+        File.<span class="cf">Contents</span>(<span class="cs">"ventas_2024.csv"</span>),
+        [
+            Delimiter  <span class="ck">=</span> <span class="cs">";"</span>,
+            Encoding   <span class="ck">=</span> <span class="cn">65001</span>,
+            QuoteStyle <span class="ck">=</span> QuoteStyle.None
+        ]
+    ),
+    <span class="cm">Tipos</span> <span class="ck">=</span> Table.<span class="cf">TransformColumnTypes</span>(
+        Origen,
+        {
+          {<span class="cs">"fecha"</span>,    <span class="co">type date</span>   },
+          {<span class="cs">"importe"</span>,  <span class="co">type number</span> },
+          {<span class="cs">"cod_prod"</span>, <span class="co">type text</span>   }
+        }
+    )
+<span class="co">in</span>
+    Tipos</pre></div>
+      </div>
+    </div>
+
+    <div class="sub">Desde base de datos SQL</div>
+    <div class="cmp">
+      <div class="cmp-card">
+        <div class="cmp-hdr py"><div class="label">🐍 Python · SQLAlchemy</div></div>
+        <div class="cmp-body"><pre>
+<span class="ck">from</span> <span class="cf">sqlalchemy</span> <span class="ck">import</span> create_engine
+<span class="ck">import</span> pandas <span class="ck">as</span> pd
+
+engine <span class="ck">=</span> create_engine(
+    <span class="cs">"postgresql+psycopg2://"</span>
+    <span class="cs">"user:pass@host:5432/db"</span>
+)
+
+query <span class="ck">=</span> <span class="cs">"""
+    SELECT p.nombre, v.importe,
+           v.fecha, c.region
+    FROM   ventas v
+    JOIN   productos p ON v.prod_id = p.id
+    JOIN   clientes  c ON v.cli_id  = c.id
+    WHERE  v.fecha >= '2024-01-01'
+"""</span>
+
+df <span class="ck">=</span> pd.<span class="cf">read_sql</span>(query, engine)
+<span class="cf">print</span>(<span class="cs">f"Filas extraídas: </span>{<span class="cf">len</span>(df)}<span class="cs">"</span>)</pre></div>
+      </div>
+      <div class="cmp-card">
+        <div class="cmp-hdr pbi"><div class="label">⚡ Power Query (M)</div></div>
+        <div class="cmp-body"><pre>
+<span class="cc">// Obtener datos → PostgreSQL</span>
+<span class="co">let</span>
+    <span class="cm">Origen</span> <span class="ck">=</span> PostgreSQL.<span class="cf">Database</span>(
+        <span class="cs">"host"</span>, <span class="cs">"db"</span>
+    ),
+    <span class="cm">Ventas</span> <span class="ck">=</span>
+        Origen{[Schema<span class="ck">=</span><span class="cs">"public"</span>,
+                Item<span class="ck">=</span><span class="cs">"ventas"</span>]}[Data],
+    <span class="cm">Filtrado</span> <span class="ck">=</span>
+        Table.<span class="cf">SelectRows</span>(Ventas,
+            each [fecha] >= <span class="cn">#date</span>(<span class="cn">2024</span>,<span class="cn">1</span>,<span class="cn">1</span>))
+<span class="co">in</span>
+    Filtrado
+
+<span class="cc">// O con SQL nativo (Opciones avanzadas):</span>
+<span class="cc">// SELECT * FROM ventas WHERE ...</span></pre></div>
+      </div>
+    </div>
+
+    <div class="sub">Desde API REST con paginación</div>
+    <div class="cmp">
+      <div class="cmp-card">
+        <div class="cmp-hdr py"><div class="label">🐍 Python · requests</div></div>
+        <div class="cmp-body"><pre>
+<span class="ck">import</span> requests, pandas <span class="ck">as</span> pd
+
+headers <span class="ck">=</span> {
+    <span class="cs">"Authorization"</span>: <span class="cs">"Bearer TOKEN"</span>,
+    <span class="cs">"Content-Type"</span>: <span class="cs">"application/json"</span>
+}
+
+<span class="cc"># Paginación automática</span>
+resultados, pagina <span class="ck">=</span> [], <span class="cn">1</span>
+<span class="ck">while</span> <span class="cn">True</span>:
+    r <span class="ck">=</span> requests.<span class="cf">get</span>(
+        <span class="cs">"https://api.empresa.com/ventas"</span>,
+        headers<span class="ck">=</span>headers,
+        params<span class="ck">=</span>{<span class="cs">"page"</span>: pagina, <span class="cs">"limit"</span>: <span class="cn">100</span>},
+        timeout<span class="ck">=</span><span class="cn">30</span>
+    )
+    r.<span class="cf">raise_for_status</span>()
+    data <span class="ck">=</span> r.<span class="cf">json</span>()
+    <span class="ck">if not</span> data[<span class="cs">"items"</span>]:
+        <span class="ck">break</span>
+    resultados.<span class="cf">extend</span>(data[<span class="cs">"items"</span>])
+    pagina <span class="ck">+=</span> <span class="cn">1</span>
+
+df <span class="ck">=</span> pd.<span class="cf">DataFrame</span>(resultados)
+<span class="cf">print</span>(<span class="cs">f"{len(df)} registros obtenidos"</span>)</pre></div>
+      </div>
+      <div class="cmp-card">
+        <div class="cmp-hdr pbi"><div class="label">⚡ Power Query (M)</div></div>
+        <div class="cmp-body"><pre>
+<span class="co">let</span>
+  ObtenerPag <span class="ck">=</span> (pag <span class="ck">as</span> <span class="co">number</span>) <span class="ck">=></span>
+    <span class="co">let</span>
+      url  <span class="ck">=</span> <span class="cs">"https://api.empresa.com/ventas?page="</span>
+             <span class="ck">&</span> Number.<span class="cf">ToText</span>(pag),
+      resp <span class="ck">=</span> Web.<span class="cf">Contents</span>(url, [
+               Headers<span class="ck">=</span>[Authorization<span class="ck">=</span><span class="cs">"Bearer TOKEN"</span>]
+             ]),
+      json <span class="ck">=</span> Json.<span class="cf">Document</span>(resp)
+    <span class="co">in</span> json[items],
+
+  Paginas <span class="ck">=</span> List.<span class="cf">Generate</span>(
+    ()    <span class="ck">=></span> [p<span class="ck">=</span><span class="cn">1</span>, d<span class="ck">=</span>ObtenerPag(<span class="cn">1</span>)],
+    each  List.<span class="cf">Count</span>([d]) <span class="ck">></span> <span class="cn">0</span>,
+    each  [p<span class="ck">=</span>[p]<span class="ck">+</span><span class="cn">1</span>, d<span class="ck">=</span>ObtenerPag([p]<span class="ck">+</span><span class="cn">1</span>)],
+    each  [d]
+  ),
+  Resultado <span class="ck">=</span> Table.<span class="cf">FromList</span>(
+    List.<span class="cf">Combine</span>(Paginas),
+    Record.<span class="cf">FieldValues</span>
+  )
+<span class="co">in</span> Resultado</pre></div>
+      </div>
+    </div>
+
+    <div class="sub">Desde múltiples archivos (carpeta)</div>
+    <div class="cmp">
+      <div class="cmp-card">
+        <div class="cmp-hdr py"><div class="label">🐍 Python · glob</div></div>
+        <div class="cmp-body"><pre>
+<span class="ck">import</span> glob, pandas <span class="ck">as</span> pd
+
+<span class="cc"># Todos los CSV de una carpeta</span>
+archivos <span class="ck">=</span> glob.<span class="cf">glob</span>(<span class="cs">"datos/ventas_*.csv"</span>)
+
+dfs <span class="ck">=</span> []
+<span class="ck">for</span> f <span class="ck">in</span> archivos:
+    df_tmp <span class="ck">=</span> pd.<span class="cf">read_csv</span>(f)
+    df_tmp[<span class="cs">"fuente"</span>] <span class="ck">=</span> f  <span class="cc"># trazabilidad</span>
+    dfs.<span class="cf">append</span>(df_tmp)
+
+df_total <span class="ck">=</span> pd.<span class="cf">concat</span>(dfs, ignore_index<span class="ck">=</span><span class="cn">True</span>)
+<span class="cf">print</span>(<span class="cs">f"Archivos: {len(archivos)}, "
+      f"Filas: {len(df_total)}"</span>)</pre></div>
+      </div>
+      <div class="cmp-card">
+        <div class="cmp-hdr pbi"><div class="label">⚡ Power Query (M)</div></div>
+        <div class="cmp-body"><pre>
+<span class="cc">// Nueva fuente → Carpeta</span>
+<span class="co">let</span>
+    <span class="cm">Origen</span> <span class="ck">=</span> Folder.<span class="cf">Files</span>(<span class="cs">"C:\datos\ventas"</span>),
+    <span class="cm">SoloCsv</span> <span class="ck">=</span> Table.<span class="cf">SelectRows</span>(Origen,
+        each [Extension] <span class="ck">=</span> <span class="cs">".csv"</span>),
+    <span class="cm">Combinado</span> <span class="ck">=</span> Table.<span class="cf">AddColumn</span>(SoloCsv,
+        <span class="cs">"Datos"</span>,
+        each Csv.<span class="cf">Document</span>(
+            [Content],
+            [Delimiter<span class="ck">=</span><span class="cs">";"</span>, Encoding<span class="ck">=</span><span class="cn">65001</span>]
+        )
+    ),
+    <span class="cm">Expandido</span> <span class="ck">=</span> Table.<span class="cf">ExpandTableColumn</span>(
+        Combinado, <span class="cs">"Datos"</span>,
+        {<span class="cs">"fecha"</span>, <span class="cs">"importe"</span>, <span class="cs">"region"</span>}
+    )
+<span class="co">in</span>
+    Expandido</pre></div>
+      </div>
+    </div>
+
+    <div class="tip tip-info">💡 <b>Ventaja Power BI:</b> más de 100 conectores nativos integrados (SharePoint, Dynamics, Salesforce, Azure, SAP) sin instalar librerías. <b>Ventaja Python:</b> control total sobre OAuth2 complejo, reintentos, backoff exponencial y payloads no estándar.</div>
+  </div>
+
+  <hr>
+
+  <!-- S03 -->
+  <div class="section" id="s03">
+    <div class="section-hdr">
+      <span class="section-num">03</span>
+      <h2>Transform — Transformación de datos</h2>
+      <span class="sec-badge">T de ETL</span>
+    </div>
+    <div class="concept">
+      La transformación es la fase más rica: limpieza de nulos, normalización de tipos, joins entre tablas, columnas calculadas, pivotado, agregaciones y reglas de negocio. En Power BI hay DOS capas: <strong>Power Query (M)</strong> prepara los datos antes de cargarlos al modelo; <strong>DAX</strong> opera sobre el modelo ya cargado con contexto de filtro dinámico.
+    </div>
+
+    <div class="sub">Limpieza de tipos, nulos y duplicados</div>
+    <div class="cmp">
+      <div class="cmp-card">
+        <div class="cmp-hdr py"><div class="label">🐍 Python · pandas</div></div>
+        <div class="cmp-body"><pre>
+<span class="cc"># Corrección de tipos</span>
+df[<span class="cs">"fecha"</span>]   <span class="ck">=</span> pd.<span class="cf">to_datetime</span>(df[<span class="cs">"fecha"</span>])
+df[<span class="cs">"importe"</span>] <span class="ck">=</span> pd.<span class="cf">to_numeric</span>(
+    df[<span class="cs">"importe"</span>].<span class="cf">str.replace</span>(<span class="cs">","</span>, <span class="cs">"."</span>),
+    errors<span class="ck">=</span><span class="cs">"coerce"</span>
+)
+
+<span class="cc"># Rellenar y eliminar nulos</span>
+df[<span class="cs">"region"</span>].<span class="cf">fillna</span>(<span class="cs">"Sin asignar"</span>, inplace<span class="ck">=</span><span class="cn">True</span>)
+df.<span class="cf">dropna</span>(subset<span class="ck">=</span>[<span class="cs">"cliente_id"</span>], inplace<span class="ck">=</span><span class="cn">True</span>)
+
+<span class="cc"># Duplicados</span>
+df.<span class="cf">drop_duplicates</span>(
+    subset<span class="ck">=</span>[<span class="cs">"pedido_id"</span>],
+    keep<span class="ck">=</span><span class="cs">"first"</span>, inplace<span class="ck">=</span><span class="cn">True</span>
+)
+
+<span class="cc"># Normalizar cadenas</span>
+df[<span class="cs">"nombre"</span>] <span class="ck">=</span> (df[<span class="cs">"nombre"</span>]
+    .<span class="cf">str.strip</span>()
+    .<span class="cf">str.upper</span>()
+    .<span class="cf">str.normalize</span>(<span class="cs">"NFKD"</span>)
+)
+
+<span class="cc"># Columna nueva</span>
+df[<span class="cs">"año_mes"</span>] <span class="ck">=</span> df[<span class="cs">"fecha"</span>].<span class="cf">dt.to_period</span>(<span class="cs">"M"</span>)</pre></div>
+      </div>
+      <div class="cmp-card">
+        <div class="cmp-hdr pbi"><div class="label">⚡ Power Query (M)</div></div>
+        <div class="cmp-body"><pre>
+<span class="co">let</span>
+  <span class="cm">T1_Tipos</span> <span class="ck">=</span>
+    Table.<span class="cf">TransformColumnTypes</span>(Origen, {
+      {<span class="cs">"fecha"</span>,   <span class="co">type date</span>  },
+      {<span class="cs">"importe"</span>, <span class="co">type number</span>}
+    }),
+
+  <span class="cm">T2_Nulos</span> <span class="ck">=</span>
+    Table.<span class="cf">ReplaceValue</span>(T1_Tipos,
+      <span class="co">null</span>, <span class="cs">"Sin asignar"</span>,
+      Replacer.ReplaceNulls, {<span class="cs">"region"</span>}
+    ),
+
+  <span class="cm">T3_Dupes</span> <span class="ck">=</span>
+    Table.<span class="cf">Distinct</span>(T2_Nulos, {<span class="cs">"pedido_id"</span>}),
+
+  <span class="cm">T4_Upper</span> <span class="ck">=</span>
+    Table.<span class="cf">TransformColumns</span>(T3_Dupes, {
+      {<span class="cs">"nombre"</span>, Text.Upper}
+    }),
+
+  <span class="cm">T5_AñoMes</span> <span class="ck">=</span>
+    Table.<span class="cf">AddColumn</span>(T4_Upper, <span class="cs">"año_mes"</span>,
+      each Date.<span class="cf">ToText</span>([fecha], <span class="cs">"yyyy-MM"</span>))
+<span class="co">in</span>
+  T5_AñoMes</pre></div>
+      </div>
+    </div>
+
+    <div class="sub">Joins y merges entre tablas</div>
+    <div class="cmp">
+      <div class="cmp-card">
+        <div class="cmp-hdr py"><div class="label">🐍 Python · merge</div></div>
+        <div class="cmp-body"><pre>
+<span class="cc"># LEFT JOIN + INNER JOIN encadenados</span>
+df <span class="ck">=</span> (
+    df_ventas
+    .<span class="cf">merge</span>(df_clientes,
+           on<span class="ck">=</span><span class="cs">"cliente_id"</span>, how<span class="ck">=</span><span class="cs">"left"</span>)
+    .<span class="cf">merge</span>(df_productos,
+           left_on<span class="ck">=</span><span class="cs">"prod_id"</span>,
+           right_on<span class="ck">=</span><span class="cs">"id"</span>,
+           how<span class="ck">=</span><span class="cs">"inner"</span>,
+           suffixes<span class="ck">=</span>(<span class="cs">"_v"</span>, <span class="cs">"_p"</span>))
+)
+
+<span class="cc"># Columna calculada derivada</span>
+df[<span class="cs">"margen_eur"</span>] <span class="ck">=</span> (
+    df[<span class="cs">"precio_venta"</span>] - df[<span class="cs">"coste"</span>]
+)
+df[<span class="cs">"margen_pct"</span>] <span class="ck">=</span> (
+    df[<span class="cs">"margen_eur"</span>]
+    / df[<span class="cs">"precio_venta"</span>] <span class="ck">*</span> <span class="cn">100</span>
+).<span class="cf">round</span>(<span class="cn">2</span>)</pre></div>
+      </div>
+      <div class="cmp-card">
+        <div class="cmp-hdr pbi"><div class="label">⚡ Power Query + DAX</div></div>
+        <div class="cmp-body"><pre>
+<span class="cc">// Power Query: combinar tablas</span>
+<span class="co">let</span>
+  <span class="cm">ConClientes</span> <span class="ck">=</span> Table.<span class="cf">NestedJoin</span>(
+    Ventas, {<span class="cs">"cliente_id"</span>},
+    Clientes, {<span class="cs">"id"</span>},
+    <span class="cs">"TabClientes"</span>, JoinKind.LeftOuter
+  ),
+  <span class="cm">Expand</span> <span class="ck">=</span> Table.<span class="cf">ExpandTableColumn</span>(
+    ConClientes, <span class="cs">"TabClientes"</span>,
+    {<span class="cs">"nombre"</span>, <span class="cs">"region"</span>}
+  )
+<span class="co">in</span> Expand
+
+<span class="cc">// DAX: columna calculada (capa modelo)</span>
+Margen_EUR <span class="ck">=</span>
+  Ventas[precio_venta] - Ventas[coste]
+
+Margen_Pct <span class="ck">=</span>
+  DIVIDE(
+    Ventas[precio_venta] - Ventas[coste],
+    Ventas[precio_venta]
+  ) * <span class="cn">100</span></pre></div>
+      </div>
+    </div>
+
+    <div class="sub">Agregaciones y group by</div>
+    <div class="cmp">
+      <div class="cmp-card">
+        <div class="cmp-hdr py"><div class="label">🐍 Python · groupby + agg</div></div>
+        <div class="cmp-body"><pre>
+<span class="cc"># GroupBy con múltiples agregaciones</span>
+resumen <span class="ck">=</span> df.<span class="cf">groupby</span>(
+    [<span class="cs">"region"</span>, <span class="cs">"categoria"</span>],
+    as_index<span class="ck">=</span><span class="cn">False</span>
+).<span class="cf">agg</span>(
+    ventas_total  <span class="ck">=</span> (<span class="cs">"importe"</span>,    <span class="cs">"sum"</span>),
+    num_pedidos   <span class="ck">=</span> (<span class="cs">"pedido_id"</span>,  <span class="cs">"nunique"</span>),
+    ticket_medio  <span class="ck">=</span> (<span class="cs">"importe"</span>,    <span class="cs">"mean"</span>),
+    max_importe   <span class="ck">=</span> (<span class="cs">"importe"</span>,    <span class="cs">"max"</span>)
+)
+
+<span class="cc"># Tabla pivotante</span>
+pivot <span class="ck">=</span> df.<span class="cf">pivot_table</span>(
+    values<span class="ck">=</span><span class="cs">"importe"</span>,
+    index<span class="ck">=</span><span class="cs">"region"</span>,
+    columns<span class="ck">=</span><span class="cs">"trimestre"</span>,
+    aggfunc<span class="ck">=</span><span class="cs">"sum"</span>,
+    fill_value<span class="ck">=</span><span class="cn">0</span>
+)</pre></div>
+      </div>
+      <div class="cmp-card">
+        <div class="cmp-hdr pbi"><div class="label">⚡ Power Query + DAX</div></div>
+        <div class="cmp-body"><pre>
+<span class="cc">// Power Query: agrupar filas</span>
+Table.<span class="cf">Group</span>(Fuente,
+  {<span class="cs">"region"</span>, <span class="cs">"categoria"</span>},
+  {
+    {<span class="cs">"ventas_total"</span>,
+     each List.<span class="cf">Sum</span>([importe]),    <span class="co">type number</span>},
+    {<span class="cs">"num_pedidos"</span>,
+     each Table.<span class="cf">RowCount</span>(_),     <span class="co">type number</span>},
+    {<span class="cs">"ticket_medio"</span>,
+     each List.<span class="cf">Average</span>([importe]),<span class="co">type number</span>}
+  }
+)
+
+<span class="cc">// DAX: medida con FILTER y contexto</span>
+VentasTotal :=
+<span class="cf">SUMX</span>(
+  <span class="cf">FILTER</span>(Ventas,
+    Ventas[estado] = <span class="cs">"completado"</span>),
+  Ventas[importe]
+)
+
+<span class="cc">// Pivot → Visualización Matriz en PBI</span>
+<span class="cc">// (no requiere código M adicional)</span></pre></div>
+      </div>
+    </div>
+
+    <div class="sub">Transformaciones de texto y expresiones regulares</div>
+    <div class="cmp">
+      <div class="cmp-card">
+        <div class="cmp-hdr py"><div class="label">🐍 Python · str + regex</div></div>
+        <div class="cmp-body"><pre>
+<span class="ck">import</span> re
+
+<span class="cc"># Extraer código postal (5 dígitos)</span>
+df[<span class="cs">"cp"</span>] <span class="ck">=</span> df[<span class="cs">"direccion"</span>].<span class="cf">str.extract</span>(
+    r<span class="cs">'(\d{5})'</span>
+)
+
+<span class="cc"># Reemplazar con regex</span>
+df[<span class="cs">"tel"</span>] <span class="ck">=</span> df[<span class="cs">"tel"</span>].<span class="cf">str.replace</span>(
+    r<span class="cs">'\D'</span>, <span class="cs">''</span>, regex<span class="ck">=</span><span class="cn">True</span>
+)
+
+<span class="cc"># Categorizar por condición</span>
+df[<span class="cs">"segmento"</span>] <span class="ck">=</span> pd.<span class="cf">cut</span>(
+    df[<span class="cs">"importe"</span>],
+    bins<span class="ck">=</span>[<span class="cn">0</span>, <span class="cn">100</span>, <span class="cn">500</span>, <span class="cn">float</span>(<span class="cs">"inf"</span>)],
+    labels<span class="ck">=</span>[<span class="cs">"Bajo"</span>, <span class="cs">"Medio"</span>, <span class="cs">"Alto"</span>]
+)
+
+<span class="cc"># Apply con función personalizada</span>
+<span class="ck">def</span> <span class="cf">clasificar</span>(row):
+    <span class="ck">if</span> row[<span class="cs">"margen_pct"</span>] <span class="ck">></span> <span class="cn">30</span>: <span class="ck">return</span> <span class="cs">"A"</span>
+    <span class="ck">if</span> row[<span class="cs">"margen_pct"</span>] <span class="ck">></span> <span class="cn">15</span>: <span class="ck">return</span> <span class="cs">"B"</span>
+    <span class="ck">return</span> <span class="cs">"C"</span>
+
+df[<span class="cs">"clase"</span>] <span class="ck">=</span> df.<span class="cf">apply</span>(clasificar, axis<span class="ck">=</span><span class="cn">1</span>)</pre></div>
+      </div>
+      <div class="cmp-card">
+        <div class="cmp-hdr pbi"><div class="label">⚡ Power Query (M)</div></div>
+        <div class="cmp-body"><pre>
+<span class="cc">// Extraer texto con regex (básico)</span>
+ColCP <span class="ck">=</span> Table.<span class="cf">AddColumn</span>(Fuente, <span class="cs">"cp"</span>,
+    each Text.<span class="cf">Select</span>(
+        Text.<span class="cf">AfterDelimiter</span>([direccion],<span class="cs">","</span>,-<span class="cn">1</span>),
+        {<span class="cs">"0"</span>..<span class="cs">"9"</span>}
+    )
+)
+
+<span class="cc">// Condicional if then else</span>
+ColSegmento <span class="ck">=</span> Table.<span class="cf">AddColumn</span>(Fuente, <span class="cs">"segmento"</span>,
+    each <span class="co">if</span> [importe] <span class="ck">></span> <span class="cn">500</span> <span class="co">then</span> <span class="cs">"Alto"</span>
+         <span class="co">else if</span> [importe] <span class="ck">></span> <span class="cn">100</span> <span class="co">then</span> <span class="cs">"Medio"</span>
+         <span class="co">else</span> <span class="cs">"Bajo"</span>
+)
+
+<span class="cc">// DAX: SWITCH para clasificación</span>
+Clase :=
+<span class="cf">SWITCH</span>(<span class="co">TRUE</span>(),
+  [margen_pct] <span class="ck">></span> <span class="cn">30</span>, <span class="cs">"A"</span>,
+  [margen_pct] <span class="ck">></span> <span class="cn">15</span>, <span class="cs">"B"</span>,
+  <span class="cs">"C"</span>
+)</pre></div>
+      </div>
+    </div>
+
+    <div class="tip tip-warn">⚠️ <b>Diferencia clave:</b> Power BI tiene DOS capas de transformación — <b>Power Query (M)</b> actúa antes de cargar al modelo (ETL clásico); <b>DAX</b> opera sobre el modelo ya en memoria con contexto de filtro dinámico que responde a los slicers. Python ejecuta todo en el mismo espacio en memoria de pandas.</div>
+  </div>
+
+  <hr>
+
+  <!-- S04 -->
+  <div class="section" id="s04">
+    <div class="section-hdr">
+      <span class="section-num">04</span>
+      <h2>Load — Carga de datos</h2>
+      <span class="sec-badge">L de ETL</span>
+    </div>
+    <div class="concept">
+      La carga deposita los datos procesados en el destino final: base de datos SQL, data warehouse cloud, archivos Parquet particionados, SharePoint, o el modelo semántico de Power BI listo para visualización. La estrategia de carga (full refresh, incremental, upsert) impacta enormemente en rendimiento y coste.
+    </div>
+
+    <div class="sub">Carga a base de datos relacional</div>
+    <div class="cmp">
+      <div class="cmp-card">
+        <div class="cmp-hdr py"><div class="label">🐍 Python · SQLAlchemy + upsert</div></div>
+        <div class="cmp-body"><pre>
+<span class="ck">from</span> <span class="cf">sqlalchemy</span> <span class="ck">import</span> create_engine, text
+<span class="ck">import</span> pandas <span class="ck">as</span> pd
+
+engine <span class="ck">=</span> create_engine(
+    <span class="cs">"postgresql+psycopg2://u:p@host/db"</span>,
+    pool_pre_ping<span class="ck">=</span><span class="cn">True</span>
+)
+
+<span class="cc"># Carga completa (reemplaza)</span>
+df.<span class="cf">to_sql</span>(<span class="cs">"tabla_destino"</span>, engine,
+          if_exists<span class="ck">=</span><span class="cs">"replace"</span>, index<span class="ck">=</span><span class="cn">False</span>)
+
+<span class="cc"># Carga incremental (append)</span>
+df.<span class="cf">to_sql</span>(<span class="cs">"tabla_destino"</span>, engine,
+          if_exists<span class="ck">=</span><span class="cs">"append"</span>, index<span class="ck">=</span><span class="cn">False</span>,
+          chunksize<span class="ck">=</span><span class="cn">5000</span>, method<span class="ck">=</span><span class="cs">"multi"</span>)
+
+<span class="cc"># Upsert (INSERT ... ON CONFLICT)</span>
+<span class="ck">with</span> engine.<span class="cf">begin</span>() <span class="ck">as</span> con:
+    con.<span class="cf">execute</span>(text(<span class="cs">"""
+        INSERT INTO ventas_final
+        SELECT * FROM ventas_staging
+        ON CONFLICT (pedido_id)
+        DO UPDATE SET
+          importe = EXCLUDED.importe,
+          updated_at = NOW()
+    """</span>))</pre></div>
+      </div>
+      <div class="cmp-card">
+        <div class="cmp-hdr pbi"><div class="label">⚡ Power BI</div></div>
+        <div class="cmp-body"><pre>
+<span class="cc">// En Power BI Desktop la carga</span>
+<span class="cc">// es implícita al cerrar el editor</span>
+<span class="cc">// → Inicio → Cerrar y aplicar</span>
+
+<span class="cc">// Opciones de carga por tabla:</span>
+<span class="cc">// ✓ Cargar al modelo (por defecto)</span>
+<span class="cc">// ✓ Solo conexión (staging/ref)</span>
+<span class="cc">// ✓ Habilitar carga (toggle)</span>
+
+<span class="cc">// Actualización incremental (Premium):</span>
+<span class="cc">// Parámetros RangeStart / RangeEnd</span>
+<span class="cc">// (type datetime) en Power Query</span>
+<span class="cc">// → Gestionar actualizaciones:</span>
+<span class="cc">// Archivo: 3 años | Actualizar: 3 días</span>
+
+<span class="cc">// Push vía API REST:</span>
+requests.<span class="cf">post</span>(
+  <span class="cs">"https://api.powerbi.com/v1.0/myorg"</span>
+  <span class="cs">f"/datasets/{dataset_id}/tables"</span>
+  <span class="cs">"/ventas/rows"</span>,
+  headers<span class="ck">=</span>{<span class="cs">"Authorization"</span>: <span class="cs">"Bearer TOKEN"</span>},
+  json<span class="ck">=</span>{<span class="cs">"rows"</span>: df.<span class="cf">to_dict</span>(<span class="cs">"records"</span>)}
+)</pre></div>
+      </div>
+    </div>
+
+    <div class="sub">Carga a formatos de archivo optimizados</div>
+    <div class="cmp">
+      <div class="cmp-card">
+        <div class="cmp-hdr py"><div class="label">🐍 Python · Parquet + Excel</div></div>
+        <div class="cmp-body"><pre>
+<span class="cc"># Parquet comprimido (gold standard)</span>
+df.<span class="cf">to_parquet</span>(
+    <span class="cs">"salida.parquet"</span>,
+    engine<span class="ck">=</span><span class="cs">"pyarrow"</span>,
+    compression<span class="ck">=</span><span class="cs">"snappy"</span>,
+    index<span class="ck">=</span><span class="cn">False</span>
+)
+
+<span class="cc"># Parquet particionado (Data Lake)</span>
+df.<span class="cf">to_parquet</span>(
+    <span class="cs">"datos/"</span>,
+    partition_cols<span class="ck">=</span>[<span class="cs">"año"</span>, <span class="cs">"mes"</span>],
+    engine<span class="ck">=</span><span class="cs">"pyarrow"</span>
+)
+<span class="cc"># → datos/año=2024/mes=01/part-0.parquet</span>
+
+<span class="cc"># Excel multi-hoja formateado</span>
+<span class="ck">with</span> pd.<span class="cf">ExcelWriter</span>(
+    <span class="cs">"reporte.xlsx"</span>,
+    engine<span class="ck">=</span><span class="cs">"xlsxwriter"</span>
+) <span class="ck">as</span> w:
+    df.<span class="cf">to_excel</span>(w, sheet_name<span class="ck">=</span><span class="cs">"Datos"</span>)
+    resumen.<span class="cf">to_excel</span>(w, sheet_name<span class="ck">=</span><span class="cs">"KPIs"</span>)</pre></div>
+      </div>
+      <div class="cmp-card">
+        <div class="cmp-hdr pbi"><div class="label">⚡ Power BI / Microsoft Fabric</div></div>
+        <div class="cmp-body"><pre>
+<span class="cc">// Exportar desde visual:</span>
+<span class="cc">// ⋯ → Exportar datos</span>
+<span class="cc">// Formatos: .xlsx / .csv</span>
+
+<span class="cc">// Microsoft Fabric / Dataflow Gen2:</span>
+<span class="cc">// Guardar salida en OneLake (Delta Lake)</span>
+<span class="cc">// Internamente usa formato Parquet</span>
+<span class="cc">// compatible con Spark y T-SQL</span>
+
+<span class="cc">// Power Automate → exportar informe:</span>
+<span class="cc">// Acción: "Exportar a archivo para Power BI"</span>
+<span class="cc">// Formato: PDF / PPTX / PNG</span>
+
+<span class="cc">// Destinos nativos soportados:</span>
+<span class="cc">// Azure SQL Database</span>
+<span class="cc">// Azure Data Lake Storage</span>
+<span class="cc">// Microsoft Dataverse</span>
+<span class="cc">// OneLake (Fabric)</span>
+<span class="cc">// SharePoint Lists</span>
+<span class="cc">// SQL Server (on-premise)</span></pre></div>
+      </div>
+    </div>
+
+    <div class="tip tip-ok">✅ <b>Combinación óptima:</b> Python carga a Azure SQL / Parquet → Power BI conecta en Import o DirectQuery. Cada herramienta hace lo que mejor sabe.</div>
+  </div>
+
+  <hr>
+
+  <!-- S05 -->
+  <div class="section" id="s05">
+    <div class="section-hdr">
+      <span class="section-num">05</span>
+      <h2>Manejo de errores y validación de calidad</h2>
+    </div>
+    <div class="concept">
+      Un pipeline robusto no solo procesa datos correctos — gestiona activamente los incorrectos. La validación de calidad de datos (Data Quality) permite detectar nulos inesperados, rangos inválidos, duplicados y violaciones de esquema antes de que lleguen al destino.
+    </div>
+
+    <div class="sub">Try/except + validación con Great Expectations</div>
+    <div class="cmp">
+      <div class="cmp-card">
+        <div class="cmp-hdr py"><div class="label">🐍 Python · logging + Great Expectations</div></div>
+        <div class="cmp-body"><pre>
+<span class="ck">import</span> logging
+<span class="ck">from</span> <span class="cf">great_expectations.dataset</span> <span class="ck">import</span> \
+    PandasDataset
+
+<span class="ck">def</span> <span class="cf">extraer_con_validacion</span>(ruta):
+    <span class="ck">try</span>:
+        df <span class="ck">=</span> pd.<span class="cf">read_csv</span>(ruta)
+    <span class="ck">except</span> FileNotFoundError <span class="ck">as</span> e:
+        logging.<span class="cf">error</span>(<span class="cs">f"No encontrado: {e}"</span>)
+        <span class="ck">raise</span>
+    <span class="ck">except</span> pd.errors.ParserError <span class="ck">as</span> e:
+        logging.<span class="cf">error</span>(<span class="cs">f"Error parseo: {e}"</span>)
+        <span class="ck">return None</span>
+
+    ge_df <span class="ck">=</span> PandasDataset(df)
+    ge_df.<span class="cf">expect_column_to_exist</span>(<span class="cs">"pedido_id"</span>)
+    ge_df.<span class="cf">expect_column_values_to_not_be_null</span>(
+        <span class="cs">"importe"</span>)
+    ge_df.<span class="cf">expect_column_values_to_be_between</span>(
+        <span class="cs">"importe"</span>, min_value<span class="ck">=</span><span class="cn">0</span>, max_value<span class="ck">=</span><span class="cn">999999</span>)
+    ge_df.<span class="cf">expect_column_values_to_be_unique</span>(
+        <span class="cs">"pedido_id"</span>)
+
+    res <span class="ck">=</span> ge_df.<span class="cf">validate</span>()
+    <span class="ck">if not</span> res[<span class="cs">"success"</span>]:
+        logging.<span class="cf">warning</span>(
+            <span class="cs">f"Validación fallida: "
+            f"{res['statistics']}"</span>)
+    <span class="ck">return</span> df</pre></div>
+      </div>
+      <div class="cmp-card">
+        <div class="cmp-hdr pbi"><div class="label">⚡ Power Query (M)</div></div>
+        <div class="cmp-body"><pre>
+<span class="co">let</span>
+  <span class="cm">ConvertirSeg</span> <span class="ck">=</span> (valor) <span class="ck">=></span>
+    <span class="co">try</span> Number.<span class="cf">From</span>(valor)
+    <span class="co">otherwise null</span>,
+
+  <span class="cm">T1_Seguro</span> <span class="ck">=</span>
+    Table.<span class="cf">TransformColumns</span>(Origen, {
+      {<span class="cs">"importe"</span>, ConvertirSeg}
+    }),
+
+  <span class="cm">T2_SinErr</span> <span class="ck">=</span>
+    Table.<span class="cf">RemoveRowsWithErrors</span>(
+      T1_Seguro, {<span class="cs">"importe"</span>}
+    ),
+
+  <span class="cm">T3_Validos</span> <span class="ck">=</span>
+    Table.<span class="cf">SelectRows</span>(T2_SinErr,
+      each [pedido_id] <span class="ck"><></span> <span class="co">null</span>
+        <span class="ck">and</span> [importe] <span class="ck">>=</span> <span class="cn">0</span>
+        <span class="ck">and</span> [importe] <span class="ck"><=</span> <span class="cn">999999</span>),
+
+  <span class="cm">RegistrosRechazados</span> <span class="ck">=</span>
+    Table.<span class="cf">SelectRows</span>(T1_Seguro,
+      each [importe] <span class="ck">=</span> <span class="co">null</span>)
+
+  <span class="cc">// UI: Vista → Calidad de columna</span>
+  <span class="cc">// muestra % válidos / nulos / errores</span>
+<span class="co">in</span>
+  T3_Validos</pre></div>
+      </div>
+    </div>
+    <div class="tip tip-info">💡 Python con <b>Great Expectations</b> o <b>Pandera</b> permite crear suites reutilizables con cientos de expectativas y generar reportes HTML de calidad de datos. Power BI incluye "Calidad de columna" visual sin código que muestra % de válidos, nulos y errores por columna.</div>
+  </div>
+
+  <hr>
+
+  <!-- S06 -->
+  <div class="section" id="s06">
+    <div class="section-hdr">
+      <span class="section-num">06</span>
+      <h2>Rendimiento y optimización</h2>
+    </div>
+
+    <div class="cmp">
+      <div class="cmp-card">
+        <div class="cmp-hdr py"><div class="label">🐍 Python · chunks + Polars + Dask</div></div>
+        <div class="cmp-body"><pre>
+<span class="cc"># Chunking para datasets grandes</span>
+chunks <span class="ck">=</span> []
+<span class="ck">for</span> chunk <span class="ck">in</span> pd.<span class="cf">read_csv</span>(<span class="cs">"grande.csv"</span>,
+    chunksize<span class="ck">=</span><span class="cn">50_000</span>):
+    chunk <span class="ck">=</span> chunk[chunk[<span class="cs">"estado"</span>]<span class="ck">==</span><span class="cs">"activo"</span>]
+    chunks.<span class="cf">append</span>(chunk)
+df <span class="ck">=</span> pd.<span class="cf">concat</span>(chunks, ignore_index<span class="ck">=</span><span class="cn">True</span>)
+
+<span class="cc"># Polars: 5-50x más rápido que pandas</span>
+<span class="ck">import</span> polars <span class="ck">as</span> pl
+df <span class="ck">=</span> (
+    pl.<span class="cf">scan_csv</span>(<span class="cs">"grande.csv"</span>)   <span class="cc"># lazy</span>
+    .<span class="cf">filter</span>(pl.<span class="cf">col</span>(<span class="cs">"estado"</span>) <span class="ck">==</span> <span class="cs">"activo"</span>)
+    .<span class="cf">select</span>([<span class="cs">"id"</span>, <span class="cs">"importe"</span>, <span class="cs">"fecha"</span>])
+    .<span class="cf">collect</span>()            <span class="cc"># ejecuta</span>
+)
+
+<span class="cc"># Dask: paralelo en cluster</span>
+<span class="ck">import</span> dask.dataframe <span class="ck">as</span> dd
+ddf <span class="ck">=</span> dd.<span class="cf">read_parquet</span>(<span class="cs">"datos/"</span>)
+res <span class="ck">=</span> ddf.<span class="cf">groupby</span>(<span class="cs">"region"</span>).\
+          importe.<span class="cf">sum</span>().<span class="cf">compute</span>()</pre></div>
+      </div>
+      <div class="cmp-card">
+        <div class="cmp-hdr pbi"><div class="label">⚡ Power BI · modos de almacenamiento</div></div>
+        <div class="cmp-body"><pre>
+<span class="cc">// IMPORT (por defecto)</span>
+<span class="cc">// Carga en memoria VertiPaq columnar</span>
+<span class="cc">// Compresión 10:1 aprox → muy rápido</span>
+<span class="cc">// Límite: 1 GB Pro / 100 GB Premium</span>
+
+<span class="cc">// DIRECTQUERY</span>
+<span class="cc">// Consulta live a la fuente original</span>
+<span class="cc">// Sin límite de volumen</span>
+<span class="cc">// Mayor latencia en dashboards</span>
+
+<span class="cc">// COMPOSITE MODEL (híbrido)</span>
+<span class="cc">// Tablas pequeñas/dim → Import</span>
+<span class="cc">// Tablas de hechos grandes → DQ</span>
+
+<span class="cc">// Optimizaciones en DAX:</span>
+<span class="cc">// → Usar variables (VAR)</span>
+<span class="cc">// → Evitar FILTER(ALL(tabla)) en bucles</span>
+<span class="cc">// → Preferir CALCULATE + contexto</span>
+
+VentasYTD :=
+<span class="cf">CALCULATE</span>(
+  <span class="cf">SUM</span>(Ventas[importe]),
+  <span class="cf">DATESYTD</span>(Calendario[fecha])
+)
+
+<span class="cc">// Dataflows Gen2: ETL centralizado</span>
+<span class="cc">// en Fabric → reutilizable</span></pre></div>
+      </div>
+    </div>
+    <div class="tip tip-info">💡 <b>Regla general de volumen:</b> &lt;1 GB → Power BI Import. 1–10 GB → Python o DirectQuery. &gt;10 GB → Python con Polars/Spark + Data Lake + DirectQuery o Fabric.</div>
+  </div>
+
+  <hr>
+
+  <!-- S07 -->
+  <div class="section" id="s07">
+    <div class="section-hdr">
+      <span class="section-num">07</span>
+      <h2>Automatización y scheduling</h2>
+    </div>
+
+    <div class="cmp">
+      <div class="cmp-card">
+        <div class="cmp-hdr py"><div class="label">🐍 Python · cron + APScheduler + Airflow</div></div>
+        <div class="cmp-body"><pre>
+<span class="cc"># Opción 1: cron (Linux/Mac)</span>
+<span class="cc"># crontab -e</span>
+<span class="cc"># 0 6 * * 1-5 /venv/bin/python /etl/run.py</span>
+
+<span class="cc"># Opción 2: APScheduler</span>
+<span class="ck">from</span> <span class="cf">apscheduler.schedulers.blocking</span> <span class="ck">import</span> \
+    BlockingScheduler
+
+sched <span class="ck">=</span> <span class="cf">BlockingScheduler</span>(timezone<span class="ck">=</span><span class="cs">"Europe/Madrid"</span>)
+
+<span class="ck">@sched.scheduled_job</span>(
+    <span class="cs">"cron"</span>, hour<span class="ck">=</span><span class="cn">6</span>, minute<span class="ck">=</span><span class="cn">0</span>,
+    day_of_week<span class="ck">=</span><span class="cs">"mon-fri"</span>
+)
+<span class="ck">def</span> <span class="cf">job_etl</span>():
+    df <span class="ck">=</span> <span class="cf">extraer</span>()
+    df <span class="ck">=</span> <span class="cf">transformar</span>(df)
+    <span class="cf">cargar</span>(df)
+
+sched.<span class="cf">start</span>()
+
+<span class="cc"># Opción 3: Apache Airflow DAG</span>
+<span class="ck">from</span> <span class="cf">airflow</span> <span class="ck">import</span> DAG
+<span class="ck">from</span> <span class="cf">airflow.operators.python</span> <span class="ck">import</span> PythonOperator
+
+<span class="ck">with</span> <span class="cf">DAG</span>(<span class="cs">"etl_ventas"</span>,
+    schedule_interval<span class="ck">=</span><span class="cs">"0 6 * * 1-5"</span>) <span class="ck">as</span> dag:
+    t1 <span class="ck">=</span> <span class="cf">PythonOperator</span>(
+        task_id<span class="ck">=</span><span class="cs">"extraer"</span>,
+        python_callable<span class="ck">=</span>extraer)
+    t2 <span class="ck">=</span> <span class="cf">PythonOperator</span>(
+        task_id<span class="ck">=</span><span class="cs">"cargar"</span>,
+        python_callable<span class="ck">=</span>cargar)
+    t1 <span class="ck">>></span> t2</pre></div>
+      </div>
+      <div class="cmp-card">
+        <div class="cmp-hdr pbi"><div class="label">⚡ Power BI Service</div></div>
+        <div class="cmp-body"><pre>
+<span class="cc">// Power BI Service (app.powerbi.com):</span>
+<span class="cc">// Conjunto de datos → Programar act.</span>
+<span class="cc">// Frecuencias disponibles:</span>
+<span class="cc">// → Diario, semanal, específico</span>
+<span class="cc">// → Hasta 8 actualizaciones/día (Pro)</span>
+<span class="cc">// → Hasta 48/día (Premium Per Capacity)</span>
+
+<span class="cc">// Gateway de datos local:</span>
+<span class="cc">// Requerido para fuentes on-premise</span>
+<span class="cc">// (SQL Server, archivos en red local)</span>
+
+<span class="cc">// Power Automate:</span>
+<span class="cc">// Disparador → Periodicidad</span>
+<span class="cc">// Acción → "Actualizar conjunto de datos"</span>
+<span class="cc">// + notificación Teams/email si falla</span>
+
+<span class="cc">// API REST (disparador externo):</span>
+POST https://api.powerbi.com/v1.0/
+  myorg/datasets/{id}/refreshes
+Authorization: Bearer {token}
+<span class="cc">// Body: {"notifyOption":"NoNotification"}</span>
+
+<span class="cc">// Microsoft Fabric: Pipelines visuales</span>
+<span class="cc">// similares a Azure Data Factory</span>
+<span class="cc">// con triggers, dependencias y retry</span></pre></div>
+      </div>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- S08 -->
+  <div class="section" id="s08">
+    <div class="section-hdr">
+      <span class="section-num">08</span>
+      <h2>Logging y auditoría del pipeline</h2>
+    </div>
+
+    <div class="cmp">
+      <div class="cmp-card">
+        <div class="cmp-hdr py"><div class="label">🐍 Python · logging module</div></div>
+        <div class="cmp-body"><pre>
+<span class="ck">import</span> logging
+<span class="ck">from</span> <span class="cf">datetime</span> <span class="ck">import</span> datetime
+<span class="ck">from</span> <span class="cf">functools</span> <span class="ck">import</span> wraps
+<span class="ck">import</span> time
+
+logging.<span class="cf">basicConfig</span>(
+    level<span class="ck">=</span>logging.INFO,
+    format<span class="ck">=</span><span class="cs">"%(asctime)s [%(levelname)s] %(message)s"</span>,
+    handlers<span class="ck">=</span>[
+        logging.<span class="cf">FileHandler</span>(
+          <span class="cs">f"etl_{datetime.now():%Y%m%d}.log"</span>),
+        logging.<span class="cf">StreamHandler</span>()
+    ]
+)
+
+<span class="ck">def</span> <span class="cf">loguear_fase</span>(nombre):
+    <span class="ck">def</span> <span class="cf">decorator</span>(fn):
+        @wraps(fn)
+        <span class="ck">def</span> <span class="cf">wrapper</span>(*args, **kwargs):
+            logging.<span class="cf">info</span>(<span class="cs">f"► {nombre} iniciado"</span>)
+            t0 <span class="ck">=</span> time.<span class="cf">time</span>()
+            <span class="ck">try</span>:
+                result <span class="ck">=</span> <span class="cf">fn</span>(*args, **kwargs)
+                elapsed <span class="ck">=</span> time.<span class="cf">time</span>() <span class="ck">-</span> t0
+                logging.<span class="cf">info</span>(
+                    <span class="cs">f"✓ {nombre} OK ({elapsed:.1f}s)"</span>)
+                <span class="ck">return</span> result
+            <span class="ck">except</span> Exception <span class="ck">as</span> e:
+                logging.<span class="cf">exception</span>(
+                    <span class="cs">f"✗ {nombre} FALLÓ: {e}"</span>)
+                <span class="ck">raise</span>
+        <span class="ck">return</span> wrapper
+    <span class="ck">return</span> decorator
+
+@loguear_fase(<span class="cs">"Extracción"</span>)
+<span class="ck">def</span> <span class="cf">extraer</span>(): ...</pre></div>
+      </div>
+      <div class="cmp-card">
+        <div class="cmp-hdr pbi"><div class="label">⚡ Power BI Service / Fabric</div></div>
+        <div class="cmp-body"><pre>
+<span class="cc">// Historial de actualizaciones:</span>
+<span class="cc">// Conjunto de datos → ⋯ → Historial</span>
+<span class="cc">// Muestra: hora inicio/fin, duración</span>
+<span class="cc">// errores por tabla, filas procesadas</span>
+<span class="cc">// estado: Completado / Error / Cancelado</span>
+
+<span class="cc">// Notificaciones de fallo:</span>
+<span class="cc">// Configuración → Notificar al propietario</span>
+<span class="cc">// + configurar grupos de contacto</span>
+
+<span class="cc">// Activity Log (admin) vía API:</span>
+GET https://api.powerbi.com/v1.0/myorg/
+  admin/activityevents
+  ?startDateTime='2024-01-01T00:00:00'
+  &endDateTime='2024-01-01T23:59:59'
+
+<span class="cc">// Devuelve: usuario, acción, workspace</span>
+<span class="cc">// timestamp, dataset, tipo operación</span>
+
+<span class="cc">// Microsoft Fabric: Monitor Hub</span>
+<span class="cc">// → trazabilidad visual completa</span>
+<span class="cc">// → métricas por actividad de pipeline</span>
+<span class="cc">// → duración, filas, errores</span>
+
+<span class="cc">// Azure Monitor + Log Analytics</span>
+<span class="cc">// para entornos empresariales</span>
+<span class="cc">// con alertas y dashboards de Ops</span></pre></div>
+      </div>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- S09 -->
+  <div class="section" id="s09">
+    <div class="section-hdr">
+      <span class="section-num">09</span>
+      <h2>Tabla comparativa completa</h2>
+    </div>
+    <table class="matrix">
+      <thead>
+        <tr>
+          <th>Criterio</th>
+          <th><span class="tpy">Python</span></th>
+          <th><span class="tpbi">Power BI</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Curva de aprendizaje</td><td>Alta — requiere Python, pandas, SQL, git</td><td>Baja — GUI intuitiva, M es opcional</td></tr>
+        <tr><td>Volumen de datos</td><td><span class="check">✓</span> Sin límite (Polars, Spark, Dask)</td><td><span class="part">◑</span> 1 GB Pro / 100 GB Premium en Import</td></tr>
+        <tr><td>Velocidad de prototipado</td><td>Media — código desde cero</td><td><span class="check">✓</span> Alta — drag & drop, conectores listos</td></tr>
+        <tr><td>Flexibilidad transformación</td><td><span class="check">✓</span> Total — cualquier algoritmo Python</td><td><span class="part">◑</span> Alta con M + DAX; limitada sin código</td></tr>
+        <tr><td>Conectores nativos</td><td><span class="part">◑</span> Librerías para todo, instalación manual</td><td><span class="check">✓</span> +100 conectores integrados, un clic</td></tr>
+        <tr><td>Visualización integrada</td><td><span class="part">◑</span> matplotlib, plotly (separado del ETL)</td><td><span class="check">✓</span> ETL + dashboard en un solo entorno</td></tr>
+        <tr><td>Control de versiones</td><td><span class="check">✓</span> Git nativo — diff línea a línea</td><td><span class="cross">✗</span> .pbix binario, versionado manual</td></tr>
+        <tr><td>Testing automatizado</td><td><span class="check">✓</span> pytest, Great Expectations, Pandera</td><td><span class="cross">✗</span> No hay framework de testing nativo</td></tr>
+        <tr><td>Scheduling granular</td><td><span class="check">✓</span> Airflow, cron, cualquier frecuencia</td><td><span class="part">◑</span> Hasta 48/día (Premium), Gateway</td></tr>
+        <tr><td>Colaboración en equipo</td><td>Git + entornos virtuales + CI/CD</td><td>Service workspaces + deployment pipelines</td></tr>
+        <tr><td>Coste de licencia</td><td>Python libre; pagar por cómputo cloud</td><td>Pro: ~9€/usuario/mes; Premium: mucho más</td></tr>
+        <tr><td>Integración CI/CD</td><td><span class="check">✓</span> GitHub Actions, Jenkins, GitLab CI</td><td><span class="part">◑</span> Deployment pipelines (Premium)</td></tr>
+        <tr><td>Machine Learning</td><td><span class="check">✓</span> scikit-learn, PyTorch, HuggingFace</td><td><span class="part">◑</span> AutoML vía Azure ML (Premium)</td></tr>
+        <tr><td>Gobernanza corporativa</td><td>Manual — hay que construirla</td><td><span class="check">✓</span> Linaje, certificación, etiquetas sensibilidad</td></tr>
+        <tr><td>On-premise sin internet</td><td><span class="check">✓</span> Ejecución local total</td><td><span class="part">◑</span> Gateway requerido para actualización</td></tr>
+        <tr><td>Documentación del código</td><td><span class="check">✓</span> Docstrings, notebooks Jupyter</td><td><span class="part">◑</span> Nombres de pasos en editor M</td></tr>
+        <tr><td>Procesamiento en tiempo real</td><td><span class="check">✓</span> Kafka, Spark Streaming</td><td><span class="cross">✗</span> Streaming básico vía API push</td></tr>
+      </tbody>
+    </table>
+    <div class="tip tip-info">📌 <b>Leyenda:</b> <span class="check">✓</span> Soporte nativo robusto &nbsp;|&nbsp; <span class="part">◑</span> Soporte parcial o con limitaciones &nbsp;|&nbsp; <span class="cross">✗</span> No soportado o muy limitado</div>
+  </div>
+
+  <hr>
+
+  <!-- S10 -->
+  <div class="section" id="s10">
+    <div class="section-hdr">
+      <span class="section-num">10</span>
+      <h2>¿Cuándo usar cada herramienta?</h2>
+    </div>
+    <div class="final">
+      <div class="final-card py">
+        <h3>🐍 Elige Python cuando...</h3>
+        <ul>
+          <li>Los datos superan varios GBs o necesitan procesamiento distribuido</li>
+          <li>Las transformaciones son complejas, personalizadas o incluyen ML/NLP</li>
+          <li>El pipeline debe integrarse en un sistema mayor (API, microservicio)</li>
+          <li>El equipo trabaja con Git y necesita CI/CD y testing automatizado</li>
+          <li>Las fuentes son APIs no estándar, scraping o formatos especializados</li>
+          <li>Necesitas control total: errores, reintentos, auditoría granular</li>
+          <li>El pipeline es parte de un producto de datos (no solo un reporte)</li>
+          <li>Requieres ejecución on-premise sin dependencias cloud</li>
+        </ul>
+      </div>
+      <div class="final-card pbi">
+        <h3>⚡ Elige Power BI cuando...</h3>
+        <ul>
+          <li>El objetivo principal es un dashboard interactivo para el negocio</li>
+          <li>Usuarios no técnicos deben explorar y actualizar datos sin soporte IT</li>
+          <li>Los datos caben en el modelo (&lt;1 GB) y el volumen es estable</li>
+          <li>Las fuentes son Microsoft 365, Dynamics, SharePoint, Azure, SAP</li>
+          <li>El equipo tiene perfil analítico-funcional más que desarrollador</li>
+          <li>Se necesita gobernanza, certificación y linaje de datos corporativo</li>
+          <li>El tiempo de entrega del primer dashboard es prioritario</li>
+          <li>La organización ya tiene licencias Microsoft / Azure activas</li>
+        </ul>
+      </div>
+    </div>
+    <div class="tip tip-ok">🚀 <b>Combinación de máximo valor:</b> Python para ETL pesado (extracción, limpieza, enriquecimiento, ML) → cargar a Azure SQL o Microsoft Fabric → Power BI en DirectQuery o Import para la capa de visualización. Cada herramienta hace exactamente lo que mejor sabe hacer.</div>
+    <div class="tip tip-info">🎓 <b>Para perfil SomosF5 / transición datos:</b> Dominar ambas herramientas te posiciona como perfil híbrido de alto valor. Python demuestra rigor técnico e ingeniería de datos; Power BI demuestra orientación al negocio y entrega rápida. Juntos cubren el ciclo completo de datos en cualquier organización.</div>
+  </div>
+
+</div>
+<a class="scroll-top" href="#" title="Subir al inicio">↑</a>
+</body>
+</html>
